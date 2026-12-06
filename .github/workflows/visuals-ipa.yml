@@ -1,8 +1,6 @@
 name: Visuals unsigned IPA
 on:
   push:
-    paths: ['.github/workflows/visuals-ipa.yml']
-  push:
     paths: ['telegram-local/**']
   workflow_dispatch:
 jobs:
