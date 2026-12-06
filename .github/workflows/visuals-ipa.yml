@@ -1,7 +1,5 @@
 name: Visuals unsigned IPA
 on:
-  push:
-    paths: ['.github/workflows/visuals-ipa.yml']
   workflow_dispatch:
 jobs:
   build:
@@ -66,6 +64,14 @@ jobs:
           config.update(bundle_id='org.mafage233.visualgram', api_id=os.environ['API_ID'], api_hash=os.environ['API_HASH'], team_id='DEMO000000', is_internal_build='false', app_specific_url_scheme='visualgram')
           with open('build-configuration.json', 'w') as f: json.dump(config, f)
           PY
+      - name: Restore Bazel disk cache
+        id: bazel-cache
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/telegram-bazel-cache
+          key: ${{ runner.os }}-${{ runner.arch }}-xcode27.1-telegram4334a025-v1-${{ github.run_id }}
+          restore-keys: |
+            ${{ runner.os }}-${{ runner.arch }}-xcode27.1-telegram4334a025-v1-
       - name: Build unsigned device IPA
         working-directory: telegram
         run: |
@@ -74,6 +80,12 @@ jobs:
             --configurationPath=build-configuration.json --xcodeManagedCodesigning \
             --buildNumber="$GITHUB_RUN_NUMBER" --configuration=release_arm64 \
             --outputBuildArtifactsPath=artifacts
+      - name: Save Bazel disk cache
+        if: ${{ always() && steps.bazel-cache.outcome == 'success' }}
+        uses: actions/cache/save@v4
+        with:
+          path: ~/telegram-bazel-cache
+          key: ${{ steps.bazel-cache.outputs.cache-primary-key }}
       - uses: actions/upload-artifact@v4
         with:
           name: Visualgram-unsigned-iPhone
