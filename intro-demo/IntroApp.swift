@@ -2,7 +2,9 @@ import SwiftUI
 import AVKit
 
 @MainActor final class IntroPlayback: ObservableObject {
-    enum Stage { case video, photos, menu }
+    enum Stage { case video, loading, photos, menu }
+    @Published var loadingProgress = 0.0
+    private var started = false
     @Published var stage: Stage = .video
     @Published var photo = 0
     @Published var error: String?
@@ -15,18 +17,44 @@ import AVKit
             video = AVPlayer(url: url)
         } else { video = AVPlayer(); error = "Не найдено вступительное видео" }
         endObserver = NotificationCenter.default.addObserver(forName: .AVPlayerItemDidPlayToEndTime, object: video.currentItem, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.showPhotos() }
+            Task { @MainActor in self?.showLoading() }
         }
     }
     func start() {
+        guard !started else { return }
+        started = true
         do { try AVAudioSession.sharedInstance().setCategory(.playback, mode: .moviePlayback); try AVAudioSession.sharedInstance().setActive(true) }
         catch { self.error = error.localizedDescription }
         video.play()
     }
-    private func showPhotos() {
+    private func showLoading() {
         guard stage == .video else { return }
+        stage = .loading
+        sequence = Task { [weak self] in
+            for step in 1...30 {
+                do { try await Task.sleep(nanoseconds: 100_000_000) } catch { return }
+                self?.loadingProgress = Double(step) / 30.0
+            }
+            self?.startMusic()
+            self?.stage = .menu
+        }
+    }
+    func showPhotos() {
+        guard stage == .menu else { return }
         stage = .photos
         photo = 0
+        startMusic()
+        sequence = Task { [weak self] in
+            for index in 0..<3 {
+                guard let self, !Task.isCancelled else { return }
+                self.photo = index
+                do { try await Task.sleep(nanoseconds: 3_000_000_000) } catch { return }
+            }
+            self?.stage = .menu
+        }
+    }
+    private func startMusic() {
+        guard music == nil else { return }
         if let url = Bundle.main.url(forResource: "Пистолетов - Новый Пират", withExtension: "mp3") {
             do {
                 music = try AVAudioPlayer(contentsOf: url)
@@ -35,14 +63,6 @@ import AVKit
                 music?.play()
             }
             catch { self.error = error.localizedDescription }
-        }
-        sequence = Task { [weak self] in
-            for index in 0..<3 {
-                guard let self, !Task.isCancelled else { return }
-                self.photo = index
-                do { try await Task.sleep(nanoseconds: 3_000_000_000) } catch { return }
-            }
-            self?.stage = .menu
         }
     }
     deinit {
@@ -70,7 +90,6 @@ struct FullscreenVideo: UIViewControllerRepresentable {
 struct IntroScreen: View {
     @StateObject private var playback = IntroPlayback()
     @State private var settings = false
-    @State private var playNotice = false
     private let photos = ["photo_2026-12-06_21-44-25", "photo_2026-12-06_21-44-38", "photo_2026-12-06_21-44-45"]
     var body: some View {
         GeometryReader { geometry in
@@ -78,15 +97,22 @@ struct IntroScreen: View {
                 Color.black
                 switch playback.stage {
                 case .video: FullscreenVideo(player: playback.video)
+                case .loading:
+                    VStack(spacing: 24) {
+                        Text("GTA VI").font(.system(size: 52, weight: .black))
+                        Text("Xbox Emulator · Visual Demo").font(.headline)
+                        ProgressView(value: playback.loadingProgress).tint(.white)
+                        Text("Загрузка…")
+                    }.foregroundStyle(.white).padding(40)
                 case .photos:
                     Image(photos[playback.photo]).resizable().scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height).clipped()
                 case .menu:
-                    Image(photos[2]).resizable().scaledToFill()
+                    Image(uiImage: UIImage(named: "menu-background") ?? UIImage(named: photos[2]) ?? UIImage()).resizable().scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height).clipped()
                     Color.black.opacity(0.55)
                     VStack(spacing: 20) {
-                        Button("Начать играть") { playNotice = true }
+                        Button("Начать играть") { playback.showPhotos() }
                         Button("Настройки") { settings = true }
                     }.font(.title2.bold()).buttonStyle(.borderedProminent).tint(.white.opacity(0.18)).foregroundStyle(.white)
                 }
@@ -102,6 +128,5 @@ struct IntroScreen: View {
                     }.navigationTitle("Настройки").toolbar { Button("Готово") { settings = false } }
                 }
             }
-            .alert("Начать играть", isPresented: $playNotice) { Button("OK", role: .cancel) {} } message: { Text("Игровой экран ещё не задан.") }
     }
 }
