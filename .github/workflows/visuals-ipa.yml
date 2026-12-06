@@ -57,6 +57,7 @@ jobs:
         run: |
           python3 ../overlay/scripts/apply_visuals.py
           python3 ../overlay/scripts/prepare_unsigned.py
+          python3 ../overlay/scripts/prepare_sideload.py
           echo 'build --//Telegram:disableProvisioningProfiles' >> .bazelrc
           echo 'build --features=disable_legacy_signing' >> .bazelrc
           python3 - <<'PY'
