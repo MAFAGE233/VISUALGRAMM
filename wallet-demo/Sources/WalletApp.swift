@@ -37,6 +37,9 @@ struct WalletRoot: View {
     @State private var page = 0
     @State private var sheet: String?
     @State private var search = ""
+    @State private var showWallets = false
+    @State private var editingWalletName = ""
+    @State private var renameWallet = false
     @AppStorage("walletName") private var walletName = "Мой кошелёк"
     @AppStorage("ethAmount") private var eth = "0.05"
     let assets = [("GRAM", "Gram", "", "diamond.fill", Color.cyan), ("ETH", "Ethereum", "ethereum", "diamond.fill", Color.indigo), ("BNB", "BNB", "binancecoin", "cube", Color.yellow), ("BTC", "Bitcoin", "bitcoin", "bitcoinsign", Color.orange), ("SOL", "Solana", "solana", "line.3.horizontal", Color.mint)]
@@ -60,6 +63,43 @@ struct WalletRoot: View {
             }.padding(.top, 12).padding(.bottom, 8).background(bg)
         }.background(bg).tint(.blue)
         .task { await market.refresh() }
+        .sheet(isPresented: $showWallets) {
+            NavigationStack {
+                List {
+                    Section {
+                        HStack {
+                            Image(systemName: "wallet.pass.fill").foregroundStyle(.orange)
+                            VStack(alignment: .leading) {
+                                Text(walletName).font(.headline)
+                                Text("$245.00 · Demo").foregroundStyle(.secondary)
+                            }
+                            Spacer()
+                            Image(systemName: "checkmark").foregroundStyle(.blue)
+                        }.padding(.vertical, 10)
+                        Button("Переименовать кошелёк") {
+                            editingWalletName = walletName
+                            renameWallet = true
+                        }
+                    } footer: {
+                        Text("Локальный демонстрационный портфель. Приватные ключи и реальные средства не хранятся.")
+                    }
+                }.scrollContentBackground(.hidden).background(bg)
+                    .navigationTitle("Кошельки")
+                    .toolbar {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button("Готово") { showWallets = false }
+                        }
+                    }
+                    .alert("Название кошелька", isPresented: $renameWallet) {
+                        TextField("Название", text: $editingWalletName)
+                        Button("Сохранить") {
+                            let name = String(editingWalletName.trimmingCharacters(in: .whitespacesAndNewlines).prefix(32))
+                            if !name.isEmpty { walletName = name }
+                        }
+                        Button("Отмена", role: .cancel) {}
+                    }
+            }.preferredColorScheme(.dark)
+        }
         .sheet(isPresented: Binding(get: { sheet != nil }, set: { if !$0 { sheet = nil } })) {
             NavigationStack {
                 VStack(spacing: 24) {
@@ -76,12 +116,19 @@ struct WalletRoot: View {
     var wallet: some View {
         VStack(spacing: 28) {
             HStack {
-                Button { sheet = "Demo QR" } label: { Image(systemName: "qrcode.viewfinder").font(.title2) }
+                Button { sheet = "Demo QR" } label: { Image(systemName: "qrcode.viewfinder").font(.title2).frame(width: 44, height: 44) }
                 Spacer()
-                Text(walletName).font(.headline).padding(.horizontal, 22).padding(.vertical, 12).background(Color.orange.opacity(0.85), in: Capsule())
+                Button { showWallets = true } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "dollarsign.circle.fill")
+                        Text(walletName).lineLimit(1).minimumScaleFactor(0.7)
+                        Image(systemName: "chevron.down").font(.caption.bold())
+                    }.font(.subheadline.bold()).padding(.horizontal, 14).frame(height: 44)
+                        .background(Color.orange.opacity(0.85), in: Capsule())
+                }.foregroundStyle(.white).accessibilityLabel("Выбрать кошелёк")
                 Spacer()
-                Button { sheet = "История" } label: { Image(systemName: "clock").font(.title2) }
-                Button { page = 2 } label: { Image(systemName: "gearshape").font(.title2) }
+                Button { sheet = "История" } label: { Image(systemName: "clock").font(.title2).frame(width: 40, height: 44) }
+                Button { page = 2 } label: { Image(systemName: "gearshape").font(.title2).frame(width: 40, height: 44) }
             }
             VStack(spacing: 8) {
                 Text("$245.00").font(.system(size: 52, weight: .semibold)).minimumScaleFactor(0.6)
