@@ -1,5 +1,7 @@
 name: Visuals unsigned IPA
 on:
+  push:
+    paths: ['.github/workflows/visuals-ipa.yml']
   workflow_dispatch:
 jobs:
   build:
@@ -54,6 +56,7 @@ jobs:
           API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
         run: |
           python3 ../overlay/scripts/apply_visuals.py
+          python3 ../overlay/scripts/connect_visual_assets.py
           python3 ../overlay/scripts/prepare_unsigned.py
           python3 ../overlay/scripts/prepare_sideload.py
           echo 'build --//Telegram:disableProvisioningProfiles' >> .bazelrc
