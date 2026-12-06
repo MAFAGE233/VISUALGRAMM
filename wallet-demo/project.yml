@@ -11,6 +11,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.mafage233.walletdemo
         GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_NSCameraUsageDescription: Scan a QR address for a local Demo operation.
         INFOPLIST_KEY_CFBundleDisplayName: Wallet Demo
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         TARGETED_DEVICE_FAMILY: "1"
