@@ -108,7 +108,7 @@ struct IntroScreen: View {
                     Image(photos[playback.photo]).resizable().scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height).clipped()
                 case .menu:
-                    Image(uiImage: UIImage(named: "menu-background") ?? UIImage(named: photos[2]) ?? UIImage()).resizable().scaledToFill()
+                    Image(uiImage: UIImage(named: "bg.png") ?? UIImage(named: photos[2]) ?? UIImage()).resizable().scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height).clipped()
                     Color.black.opacity(0.55)
                     VStack(spacing: 20) {
