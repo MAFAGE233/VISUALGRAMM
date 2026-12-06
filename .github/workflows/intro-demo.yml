@@ -1,0 +1,31 @@
+name: Intro iPhone IPA
+on:
+  push:
+    paths: ['intro-demo/**', '.github/workflows/intro-demo.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - run: brew install xcodegen
+      - name: Generate project
+        working-directory: intro-demo
+        run: xcodegen generate
+      - name: Build iPhone application
+        working-directory: intro-demo
+        run: xcodebuild -project IntroDemo.xcodeproj -scheme IntroDemo -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath ../intro-build CODE_SIGNING_ALLOWED=NO build
+      - name: Package IPA
+        run: |
+          mkdir -p intro-package/Payload
+          cp -R intro-build/Build/Products/Release-iphoneos/IntroDemo.app intro-package/Payload/
+          cd intro-package
+          ditto -c -k --keepParent Payload IntroDemo.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: IntroDemo-iPhone
+          path: intro-package/IntroDemo.ipa
+          if-no-files-found: error

@@ -1,0 +1,19 @@
+name: IntroDemo
+targets:
+  IntroDemo:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: IntroApp.swift
+      - path: .
+        buildPhase: resources
+        excludes: ["*.swift", "*.yml", "*.md"]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: org.mafage233.introdemo
+        GENERATE_INFOPLIST_FILE: YES
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        TARGETED_DEVICE_FAMILY: "1"
+        SWIFT_VERSION: "5.0"
+        CODE_SIGNING_ALLOWED: NO
