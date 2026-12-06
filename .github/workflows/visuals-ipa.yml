@@ -54,7 +54,8 @@ jobs:
           API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
         run: |
           python3 ../overlay/scripts/apply_visuals.py
-          printf '\n build --//Telegram:disableProvisioningProfiles\n build --features=disable_legacy_signing\n' >> .bazelrc
+          echo 'build --//Telegram:disableProvisioningProfiles' >> .bazelrc
+          echo 'build --features=disable_legacy_signing' >> .bazelrc
           python3 - <<'PY'
           import json, os
           config = json.load(open('build-system/template_minimal_development_configuration.json'))
