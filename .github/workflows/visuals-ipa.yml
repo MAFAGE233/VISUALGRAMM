@@ -67,6 +67,18 @@ jobs:
           config.update(bundle_id='org.mafage233.visualgram', api_id=os.environ['API_ID'], api_hash=os.environ['API_HASH'], team_id='DEMO000000', is_internal_build='false', app_specific_url_scheme='visualgram')
           with open('build-configuration.json', 'w') as f: json.dump(config, f)
           PY
+      - name: Copy Visual Mode files
+        run: |
+          mkdir -p telegram/submodules/SettingsUI/Sources
+          mkdir -p telegram/submodules/TelegramUI/Components/Stars/StarsTransactionsScreen/Sources
+          mkdir -p telegram/submodules/TelegramUI/Components/Wallet/WalletCardComponent/Sources
+          mkdir -p telegram/submodules/TelegramUI/Components/Wallet/WalletSendScreen/Sources
+          mkdir -p telegram/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources
+          cp overlay/submodules/SettingsUI/Sources/VisualManager.swift telegram/submodules/SettingsUI/Sources/
+          cp overlay/submodules/TelegramUI/Components/Stars/StarsTransactionsScreen/Sources/StarsBalanceComponent.swift telegram/submodules/TelegramUI/Components/Stars/StarsTransactionsScreen/Sources/
+          cp overlay/submodules/TelegramUI/Components/Wallet/WalletCardComponent/Sources/WalletCardComponent.swift telegram/submodules/TelegramUI/Components/Wallet/WalletCardComponent/Sources/
+          cp overlay/submodules/TelegramUI/Components/Wallet/WalletSendScreen/Sources/WalletSendScreen.swift telegram/submodules/TelegramUI/Components/Wallet/WalletSendScreen/Sources/
+          cp overlay/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewBuyGift.swift telegram/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/
       - name: Restore Bazel disk cache
         id: bazel-cache
         uses: actions/cache/restore@v4
