@@ -1,7 +1,5 @@
 name: Visuals IPA
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       runner:
@@ -89,8 +87,9 @@ jobs:
           path: telegram/artifacts/Telegram.ipa
           if-no-files-found: error
       - name: Remove private files
+        working-directory: .
         if: always()
         shell: bash
         run: |
-          rm -f build-configuration.json
+          rm -f telegram/build-configuration.json
           security delete-keychain "$RUNNER_TEMP/visuals.keychain-db" || true
