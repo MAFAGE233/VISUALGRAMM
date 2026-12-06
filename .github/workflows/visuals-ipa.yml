@@ -1,95 +1,80 @@
-name: Visuals IPA
+name: Visuals unsigned IPA
 on:
+  push:
+    paths: ['.github/workflows/visuals-ipa.yml', 'scripts/**', 'overlay/**']
   workflow_dispatch:
-    inputs:
-      runner:
-        description: macOS runner label with the Xcode version required by versions.json
-        default: macos-latest
-        required: true
 jobs:
   build:
-    runs-on: ${{ inputs.runner || 'macos-latest' }}
+    runs-on: macos-latest
     timeout-minutes: 180
-    defaults:
-      run:
-        working-directory: telegram
     permissions:
       contents: read
+    defaults:
+      run:
+        shell: bash
     steps:
       - uses: actions/checkout@v4
         with:
           path: overlay
-      - name: Check build secrets
-        working-directory: .
+      - name: Check API secrets
         env:
-          CONFIG: ${{ secrets.TELEGRAM_BUILD_CONFIGURATION_JSON }}
-          SIGNING: ${{ secrets.TELEGRAM_CODESIGNING_ZIP_BASE64 }}
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
         run: |
-          test -n "$CONFIG" || { echo "::error::Set TELEGRAM_BUILD_CONFIGURATION_JSON in repository Actions secrets"; exit 1; }
-          test -n "$SIGNING" || { echo "::error::Set TELEGRAM_CODESIGNING_ZIP_BASE64 in repository Actions secrets"; exit 1; }
+          test -n "$API_ID" && test -n "$API_HASH" || { echo "::error::Telegram API secrets are missing"; exit 1; }
+      - name: Inspect Xcode installations
+        run: |
+          xcodebuild -version
+          ls -d /Applications/Xcode*.app
       - uses: actions/checkout@v4
         with:
           repository: TelegramMessenger/Telegram-iOS
           ref: 4334a025cfdfcbf10ed5d98d5f07914797e7c19f
           submodules: recursive
           path: telegram
-      - name: Apply Visuals overlay
+      - name: Select pinned Xcode
         working-directory: telegram
-        run: python3 ../overlay/scripts/apply_visuals.py
-
-      - name: Check pinned Xcode
-        shell: bash
         run: |
           python3 - <<'PY'
-          import json, subprocess
+          import json, pathlib, subprocess
           expected = json.load(open('versions.json'))['xcode']
-          actual = subprocess.check_output(['xcodebuild', '-version'], text=True).splitlines()[0].split()[1]
-          if actual != expected:
-              raise SystemExit(f'Xcode {expected} required; runner has {actual}. Select a compatible runner/Xcode installation.')
+          for app in pathlib.Path('/Applications').glob('Xcode*.app'):
+              developer = str(app / 'Contents/Developer')
+              import os
+              env = dict(os.environ, DEVELOPER_DIR=developer)
+              actual = subprocess.check_output(['xcodebuild', '-version'], env=env, text=True).splitlines()[0].split()[1]
+              if actual == expected:
+                  with open(os.environ['GITHUB_ENV'], 'a') as f: f.write('DEVELOPER_DIR=' + developer + '\n')
+                  break
+          else:
+              raise SystemExit('Required Xcode ' + expected + ' is unavailable on this runner')
           PY
-      - name: Prepare private build configuration and signing
+      - name: Apply Visuals and prepare local configuration
+        working-directory: telegram
         env:
-          CONFIG: ${{ secrets.TELEGRAM_BUILD_CONFIGURATION_JSON }}
-          SIGNING: ${{ secrets.TELEGRAM_CODESIGNING_ZIP_BASE64 }}
-          P12_PASSWORD: ${{ secrets.TELEGRAM_P12_PASSWORD }}
-        shell: bash
+          API_ID: ${{ secrets.TELEGRAM_API_ID }}
+          API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
         run: |
+          python3 ../overlay/scripts/apply_visuals.py
           python3 - <<'PY'
-          import base64, json, os, pathlib, zipfile, io
-          config = json.loads(os.environ['CONFIG'])
-          pathlib.Path('build-configuration.json').write_text(json.dumps(config))
-          target = pathlib.Path(os.environ['RUNNER_TEMP']) / 'visuals-signing'
-          target.mkdir()
-          with zipfile.ZipFile(io.BytesIO(base64.b64decode(os.environ['SIGNING']))) as archive:
-              for entry in archive.infolist():
-                  path = (target / entry.filename).resolve()
-                  if not path.is_relative_to(target.resolve()): raise ValueError('Unsafe signing archive')
-              archive.extractall(target)
+          import json, os
+          config = json.load(open('build-system/template_minimal_development_configuration.json'))
+          config.update(bundle_id='org.mafage233.visualgram', api_id=os.environ['API_ID'], api_hash=os.environ['API_HASH'], team_id='DEMO000000', is_internal_build='false', app_specific_url_scheme='visualgram')
+          with open('build-configuration.json', 'w') as f: json.dump(config, f)
           PY
-          KEYCHAIN="$RUNNER_TEMP/visuals.keychain-db"
-          security create-keychain -p "$GITHUB_RUN_ID" "$KEYCHAIN"
-          security set-keychain-settings -lut 21600 "$KEYCHAIN"
-          security unlock-keychain -p "$GITHUB_RUN_ID" "$KEYCHAIN"
-          security list-keychains -d user -s "$KEYCHAIN" login.keychain-db
-          find "$RUNNER_TEMP/visuals-signing/certs" -name '*.p12' -exec security import '{}' -k "$KEYCHAIN" -P "$P12_PASSWORD" -T /usr/bin/codesign \;
-          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$GITHUB_RUN_ID" "$KEYCHAIN"
-      - name: Build device IPA
-        shell: bash
+      - name: Build unsigned device IPA
+        working-directory: telegram
         run: |
-          python3 build-system/Make/Make.py --cacheDir="$HOME/telegram-bazel-cache" build \
-            --configurationPath=build-configuration.json \
-            --codesigningInformationPath="$RUNNER_TEMP/visuals-signing" \
+          python3 build-system/Make/Make.py --cacheDir="$HOME/telegram-bazel-cache" \
+            --bazelArguments="--//Telegram:disableProvisioningProfiles --features=disable_legacy_signing" build \
+            --configurationPath=build-configuration.json --xcodeManagedCodesigning \
             --buildNumber="$GITHUB_RUN_NUMBER" --configuration=release_arm64 \
             --outputBuildArtifactsPath=artifacts
       - uses: actions/upload-artifact@v4
         with:
-          name: Visuals-iPhone-IPA
+          name: Visualgram-unsigned-iPhone
           path: telegram/artifacts/Telegram.ipa
           if-no-files-found: error
-      - name: Remove private files
-        working-directory: .
+      - name: Remove private configuration
         if: always()
-        shell: bash
-        run: |
-          rm -f telegram/build-configuration.json
-          security delete-keychain "$RUNNER_TEMP/visuals.keychain-db" || true
+        run: rm -f telegram/build-configuration.json
