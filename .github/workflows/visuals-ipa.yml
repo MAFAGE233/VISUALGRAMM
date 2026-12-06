@@ -1,7 +1,5 @@
 name: Visuals unsigned IPA
 on:
-  push:
-    paths: ['.github/workflows/visuals-ipa.yml', 'scripts/**', 'overlay/**']
   workflow_dispatch:
 jobs:
   build:
@@ -56,6 +54,7 @@ jobs:
           API_HASH: ${{ secrets.TELEGRAM_API_HASH }}
         run: |
           python3 ../overlay/scripts/apply_visuals.py
+          printf '\n build --//Telegram:disableProvisioningProfiles\n build --features=disable_legacy_signing\n' >> .bazelrc
           python3 - <<'PY'
           import json, os
           config = json.load(open('build-system/template_minimal_development_configuration.json'))
@@ -66,7 +65,7 @@ jobs:
         working-directory: telegram
         run: |
           python3 build-system/Make/Make.py --cacheDir="$HOME/telegram-bazel-cache" \
-            --bazelArguments="--//Telegram:disableProvisioningProfiles --features=disable_legacy_signing" build \
+            build \
             --configurationPath=build-configuration.json --xcodeManagedCodesigning \
             --buildNumber="$GITHUB_RUN_NUMBER" --configuration=release_arm64 \
             --outputBuildArtifactsPath=artifacts
