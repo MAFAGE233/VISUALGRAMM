@@ -2,7 +2,7 @@ import SwiftUI
 import AVKit
 
 @MainActor final class IntroPlayback: ObservableObject {
-    enum Stage { case video, loading, photos, menu }
+    enum Stage { case video, loading, photos, menu, game }
     @Published var loadingProgress = 0.0
     private var started = false
     @Published var stage: Stage = .video
@@ -45,12 +45,8 @@ import AVKit
         photo = 0
         startMusic()
         sequence = Task { [weak self] in
-            for index in 0..<3 {
-                guard let self, !Task.isCancelled else { return }
-                self.photo = index
-                do { try await Task.sleep(nanoseconds: 3_000_000_000) } catch { return }
-            }
-            self?.stage = .menu
+            do { try await Task.sleep(nanoseconds: 5_000_000_000) } catch { return }
+            self?.stage = .game
         }
     }
     private func startMusic() {
@@ -86,6 +82,7 @@ struct FullscreenVideo: UIViewControllerRepresentable {
 }
 
 @main struct IntroApp: App {
+    @UIApplicationDelegateAdaptor(OrientationDelegate.self) var orientationDelegate
     var body: some Scene { WindowGroup { IntroScreen() } }
 }
 
@@ -111,8 +108,11 @@ struct IntroScreen: View {
                         Text("Загрузка…")
                     }.foregroundStyle(.white).padding(40)
                 case .photos:
-                    Image(uiImage: resourceImage(photos[playback.photo], ext: "jpg")).resizable().scaledToFill()
+                    Image(uiImage: resourceImage("gamestarting", ext: "jpg")).resizable().scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height).clipped()
+                    VStack { Spacer(); ProgressView().tint(.white); Text("Прогрузка мира…").foregroundStyle(.white).padding() }
+                case .game:
+                    ClickerScreen { playback.stage = .menu }
                 case .menu:
                     Image(uiImage: resourceImage("menu-background", ext: "jpg")).resizable().scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height).clipped()
@@ -124,7 +124,7 @@ struct IntroScreen: View {
                 }
             }.frame(width: geometry.size.width, height: geometry.size.height)
         }.ignoresSafeArea().statusBarHidden()
-            .task { playback.start() }
+            .task { OrientationDelegate.set(false); playback.start() }
             .alert("Ошибка ресурсов", isPresented: Binding(get: { playback.error != nil }, set: { if !$0 { playback.error = nil } })) {
                 Button("OK") { playback.error = nil }
             } message: { Text(playback.error ?? "") }

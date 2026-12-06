@@ -6,6 +6,11 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: IntroApp.swift
+      - path: ClickerScreen.swift
+      - path: gamestarting.jpg
+        buildPhase: resources
+      - path: clicker.mp4
+        buildPhase: resources
       - path: 21985214073508.mp4
         buildPhase: resources
       - path: intro-song.mp3
@@ -26,3 +31,4 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SWIFT_VERSION: "5.0"
         CODE_SIGNING_ALLOWED: NO
+        INFOPLIST_KEY_UISupportedInterfaceOrientations: "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight"
