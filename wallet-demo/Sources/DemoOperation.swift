@@ -45,7 +45,7 @@ struct DemoOperation: View {
                 Text("Доступно: " + gram.formatted() + " GRAM")
                 HStack {
                     ForEach([25, 50, 75, 100], id: \.self) { percent in
-                        Button(percent == 100 ? "MAX" : "\(percent)%") { amount = String(gram * Double(percent) / 100) }.buttonStyle(.borderless)
+                        percentageButton(percent)
                         if percent != 100 { Spacer() }
                     }
                 }
@@ -80,6 +80,14 @@ struct DemoOperation: View {
             Button("OK") { message = "" }
         } message: { Text(message) }
         .sheet(isPresented: $scanner) { QRScanner { recipient = $0; scanner = false } }
+    }
+    private func percentageButton(_ percent: Int) -> some View {
+        let title: String = percent == 100 ? "MAX" : String(percent) + "%"
+        return Button(title) {
+            let fraction: Double = Double(percent) / 100.0
+            let selected: Double = gram * fraction
+            amount = String(selected)
+        }.buttonStyle(.borderless)
     }
     func append(action: String, amount: Double) {
         var records = (try? JSONDecoder().decode([DemoRecord].self, from: ledger)) ?? []
