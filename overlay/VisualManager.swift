@@ -40,6 +40,7 @@ private final class VisualManager {
 }
 
 private final class VisualsTableController: UITableViewController {
+    var closeRequested: (() -> Void)?
     private let manager = VisualManager.shared
     private var observer: NSObjectProtocol?
     init() { super.init(style: .insetGrouped) }
@@ -51,7 +52,7 @@ private final class VisualsTableController: UITableViewController {
         navigationItem.rightBarButtonItem = UIBarButtonItem(barButtonSystemItem: .done, target: self, action: #selector(close))
         observer = NotificationCenter.default.addObserver(forName: VisualManager.changed, object: nil, queue: .main) { [weak self] _ in self?.tableView.reloadData() }
     }
-    @objc private func close() { dismiss(animated: true) }
+    @objc private func close() { closeRequested?() }
     private func save(_ body: (inout VisualState) -> Void) {
         do { try manager.update(body) } catch { message("Cannot save Demo settings: \(error.localizedDescription)") }
     }
@@ -135,6 +136,8 @@ private final class VisualsTableController: UITableViewController {
 public func visualsController(context: AccountContext) -> ViewController {
     let data = context.sharedContext.currentPresentationData.with { $0 }
     let controller = LegacyController(presentation: .modal(animateIn: true), theme: data.theme)
-    controller.bind(controller: UINavigationController(rootViewController: VisualsTableController()))
+    let screen = VisualsTableController()
+    screen.closeRequested = { [weak controller] in controller?.dismiss() }
+    controller.bind(controller: UINavigationController(rootViewController: screen))
     return controller
 }
