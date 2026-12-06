@@ -55,15 +55,17 @@ import AVKit
     }
     private func startMusic() {
         guard music == nil else { return }
-        if let url = Bundle.main.url(forResource: "Пистолетов - Новый Пират", withExtension: "mp3") {
+        if let url = Bundle.main.url(forResource: "intro-song", withExtension: "mp3") {
             do {
                 music = try AVAudioPlayer(contentsOf: url)
                 music?.numberOfLoops = -1
                 music?.prepareToPlay()
-                music?.play()
+                try AVAudioSession.sharedInstance().setCategory(.playback, mode: .default)
+                try AVAudioSession.sharedInstance().setActive(true)
+                guard music?.play() == true else { error = "Не удалось запустить музыку"; return }
             }
             catch { self.error = error.localizedDescription }
-        }
+        } else { error = "В приложении отсутствует intro-song.mp3" }
     }
     deinit {
         sequence?.cancel()
@@ -91,6 +93,10 @@ struct IntroScreen: View {
     @StateObject private var playback = IntroPlayback()
     @State private var settings = false
     private let photos = ["photo_2026-12-06_21-44-25", "photo_2026-12-06_21-44-38", "photo_2026-12-06_21-44-45"]
+    func resourceImage(_ name: String, ext: String) -> UIImage {
+        guard let url = Bundle.main.url(forResource: name, withExtension: ext), let image = UIImage(contentsOfFile: url.path) else { return UIImage() }
+        return image
+    }
     var body: some View {
         GeometryReader { geometry in
             ZStack {
@@ -105,10 +111,10 @@ struct IntroScreen: View {
                         Text("Загрузка…")
                     }.foregroundStyle(.white).padding(40)
                 case .photos:
-                    Image(photos[playback.photo]).resizable().scaledToFill()
+                    Image(uiImage: resourceImage(photos[playback.photo], ext: "jpg")).resizable().scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height).clipped()
                 case .menu:
-                    Image(uiImage: UIImage(named: "bg.png") ?? UIImage(named: photos[2]) ?? UIImage()).resizable().scaledToFill()
+                    Image(uiImage: resourceImage("bg", ext: "png")).resizable().scaledToFill()
                         .frame(width: geometry.size.width, height: geometry.size.height).clipped()
                     Color.black.opacity(0.55)
                     VStack(spacing: 20) {
@@ -119,6 +125,9 @@ struct IntroScreen: View {
             }.frame(width: geometry.size.width, height: geometry.size.height)
         }.ignoresSafeArea().statusBarHidden()
             .task { playback.start() }
+            .alert("Ошибка ресурсов", isPresented: Binding(get: { playback.error != nil }, set: { if !$0 { playback.error = nil } })) {
+                Button("OK") { playback.error = nil }
+            } message: { Text(playback.error ?? "") }
             .sheet(isPresented: $settings) {
                 NavigationStack {
                     Form {

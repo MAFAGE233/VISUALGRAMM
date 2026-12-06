@@ -6,9 +6,18 @@ targets:
     deploymentTarget: "16.0"
     sources:
       - path: IntroApp.swift
-      - path: .
+      - path: 21985214073508.mp4
         buildPhase: resources
-        excludes: ["*.swift", "*.yml", "*.md"]
+      - path: intro-song.mp3
+        buildPhase: resources
+      - path: photo_2026-12-06_21-44-25.jpg
+        buildPhase: resources
+      - path: photo_2026-12-06_21-44-38.jpg
+        buildPhase: resources
+      - path: photo_2026-12-06_21-44-45.jpg
+        buildPhase: resources
+      - path: bg.png
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: org.mafage233.introdemo
