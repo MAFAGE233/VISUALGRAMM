@@ -23,7 +23,7 @@ jobs:
           python3 - <<'PY'
           from pathlib import Path
           app = Path('intro-build/Build/Products/Release-iphoneos/IntroDemo.app')
-          required = ["21985214073508.mp4","intro-song.mp3","photo_2026-12-06_21-44-25.jpg","photo_2026-12-06_21-44-38.jpg","photo_2026-12-06_21-44-45.jpg","bg.png"]
+          required = ["21985214073508.mp4","intro-song.mp3","photo_2026-12-06_21-44-25.jpg","photo_2026-12-06_21-44-38.jpg","photo_2026-12-06_21-44-45.jpg","menu-background.jpg"]
           for name in required:
               file = app / name
               assert file.is_file() and file.stat().st_size > 0, 'Missing bundled resource: ' + name

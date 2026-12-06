@@ -16,7 +16,7 @@ targets:
         buildPhase: resources
       - path: photo_2026-12-06_21-44-45.jpg
         buildPhase: resources
-      - path: bg.png
+      - path: menu-background.jpg
         buildPhase: resources
     settings:
       base:
