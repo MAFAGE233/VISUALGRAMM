@@ -3,6 +3,9 @@ on:
   push:
     paths: ['wallet-demo/**', '.github/workflows/wallet-demo.yml']
   workflow_dispatch:
+concurrency:
+  group: wallet-demo-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: xcode-27
