@@ -100,7 +100,7 @@ struct IntroScreen: View {
                 case .loading:
                     VStack(spacing: 24) {
                         Text("GTA VI").font(.system(size: 52, weight: .black))
-                        Text("Xbox Emulator · Visual Demo").font(.headline)
+                        Text("Xbox Emulator ").font(.headline)
                         ProgressView(value: playback.loadingProgress).tint(.white)
                         Text("Загрузка…")
                     }.foregroundStyle(.white).padding(40)
