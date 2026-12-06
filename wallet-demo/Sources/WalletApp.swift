@@ -34,6 +34,7 @@ struct Quote: Decodable {
 }
 struct WalletRoot: View {
     @StateObject private var market = Market()
+    @AppStorage("gramBalance") private var gramBalance = 84.0
     @State private var page = 0
     @State private var sheet: String?
     @State private var search = ""
@@ -102,6 +103,12 @@ struct WalletRoot: View {
         }
         .sheet(isPresented: Binding(get: { sheet != nil }, set: { if !$0 { sheet = nil } })) {
             NavigationStack {
+                if ["Отправить", "Пополнить", "Обменять", "Стейкинг"].contains(sheet ?? "") {
+                    DemoOperation(kind: sheet ?? "")
+                        .toolbar { ToolbarItem(placement: .cancellationAction) { Button("Закрыть") { sheet = nil } } }
+                } else if sheet == "История" {
+                    DemoHistory().toolbar { ToolbarItem(placement: .confirmationAction) { Button("Готово") { sheet = nil } } }
+                } else {
                 VStack(spacing: 24) {
                     Image(systemName: "info.circle.fill").font(.system(size: 48)).foregroundStyle(.blue)
                     Text("Демонстрационный кошелёк").font(.title2.bold())
@@ -109,6 +116,7 @@ struct WalletRoot: View {
                     if sheet == "История" { Text("Демонстрационных операций пока нет").foregroundStyle(.secondary) }
                 }.padding(24).navigationTitle(sheet ?? "").toolbar {
                     ToolbarItem(placement: .confirmationAction) { Button("Готово") { sheet = nil } }
+                }
                 }
             }.preferredColorScheme(.dark)
         }
@@ -162,7 +170,7 @@ struct WalletRoot: View {
                         }
                         Spacer()
                         VStack(alignment: .trailing, spacing: 6) {
-                            Text(asset.0 == "GRAM" ? "84" : asset.0 == "ETH" ? eth : "0").font(.headline)
+                            Text(asset.0 == "GRAM" ? gramBalance.formatted() : asset.0 == "ETH" ? eth : "0").font(.headline)
                             Text("Demo").font(.caption).foregroundStyle(.secondary)
                         }
                     }.padding(16).contentShape(Rectangle())
