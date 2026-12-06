@@ -76,9 +76,13 @@ jobs:
           mkdir -p telegram/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources
           cp overlay/submodules/SettingsUI/Sources/VisualManager.swift telegram/submodules/SettingsUI/Sources/
           cp overlay/submodules/TelegramUI/Components/Stars/StarsTransactionsScreen/Sources/StarsBalanceComponent.swift telegram/submodules/TelegramUI/Components/Stars/StarsTransactionsScreen/Sources/
+          cp overlay/submodules/TelegramUI/Components/Stars/StarsTransactionsScreen/BUILD telegram/submodules/TelegramUI/Components/Stars/StarsTransactionsScreen/
           cp overlay/submodules/TelegramUI/Components/Wallet/WalletCardComponent/Sources/WalletCardComponent.swift telegram/submodules/TelegramUI/Components/Wallet/WalletCardComponent/Sources/
+          cp overlay/submodules/TelegramUI/Components/Wallet/WalletCardComponent/BUILD telegram/submodules/TelegramUI/Components/Wallet/WalletCardComponent/
           cp overlay/submodules/TelegramUI/Components/Wallet/WalletSendScreen/Sources/WalletSendScreen.swift telegram/submodules/TelegramUI/Components/Wallet/WalletSendScreen/Sources/
+          cp overlay/submodules/TelegramUI/Components/Wallet/WalletSendScreen/BUILD telegram/submodules/TelegramUI/Components/Wallet/WalletSendScreen/
           cp overlay/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/GiftViewBuyGift.swift telegram/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources/
+          cp overlay/submodules/TelegramUI/Components/Gifts/GiftViewScreen/BUILD telegram/submodules/TelegramUI/Components/Gifts/GiftViewScreen/
       - name: Restore Bazel disk cache
         id: bazel-cache
         uses: actions/cache/restore@v4
