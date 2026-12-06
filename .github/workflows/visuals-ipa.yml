@@ -2,6 +2,8 @@ name: Visuals unsigned IPA
 on:
   push:
     paths: ['.github/workflows/visuals-ipa.yml']
+  push:
+    paths: ['telegram-local/**']
   workflow_dispatch:
 jobs:
   build:
@@ -67,6 +69,9 @@ jobs:
           config.update(bundle_id='org.mafage233.visualgram', api_id=os.environ['API_ID'], api_hash=os.environ['API_HASH'], team_id='DEMO000000', is_internal_build='false', app_specific_url_scheme='visualgram')
           with open('build-configuration.json', 'w') as f: json.dump(config, f)
           PY
+      - name: Copy supplied source files without transformation
+        working-directory: telegram
+        run: cp -R ../overlay/telegram-local/submodules/. submodules/
       - name: Restore Bazel disk cache
         id: bazel-cache
         uses: actions/cache/restore@v4
