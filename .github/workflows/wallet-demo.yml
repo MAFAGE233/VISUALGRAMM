@@ -1,0 +1,33 @@
+name: Wallet Demo IPA
+on:
+  push:
+    paths: ['wallet-demo/**', '.github/workflows/wallet-demo.yml']
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: xcode-27
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install project generator
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: wallet-demo
+        run: xcodegen generate
+      - name: Build iPhone application
+        working-directory: wallet-demo
+        run: |
+          xcodebuild -project WalletDemo.xcodeproj -scheme WalletDemo -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' -derivedDataPath build CODE_SIGNING_ALLOWED=NO build
+      - name: Package unsigned IPA
+        working-directory: wallet-demo
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/WalletDemo.app Payload/
+          ditto -c -k --keepParent Payload WalletDemo.ipa
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WalletDemo-unsigned-iPhone
+          path: wallet-demo/WalletDemo.ipa
+          if-no-files-found: error
