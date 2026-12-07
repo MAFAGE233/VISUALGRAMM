@@ -936,7 +936,10 @@ public final class WalletCardComponent: Component {
 
             let integralText: String
             let fractionalText: String
-            if component.balance == nil || component.balance == 0 {
+            // Check if we're using demo balance or if real balance is zero
+            let isUsingDemoBalance = VisualManager.shared.state.enabled && VisualManager.shared.state.balances["Gram"] != nil
+            
+            if (component.balance == nil || component.balance == 0) && !isUsingDemoBalance {
                 integralText = formattedBalance
                 fractionalText = ""
             } else if let decimalRange = formattedBalance.range(of: component.dateTimeFormat.decimalSeparator) {
