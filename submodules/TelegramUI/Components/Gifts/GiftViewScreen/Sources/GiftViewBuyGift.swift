@@ -7,7 +7,7 @@ import AccountContext
 import PresentationDataUtils
 import TelegramStringFormatting
 import GiftSetupScreen
-import SettingsUI
+import VisualMode
 
 public func buyStarGiftImpl(
     context: AccountContext,

@@ -12,7 +12,7 @@ import BundleIconComponent
 import TelegramStringFormatting
 import TelegramCore
 import PremiumDiamondComponent
-import SettingsUI
+import VisualMode
 
 final class StarsBalanceComponent: Component {
     let theme: PresentationTheme

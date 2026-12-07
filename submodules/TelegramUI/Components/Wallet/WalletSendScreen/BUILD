@@ -69,7 +69,7 @@ swift_library(
         "//submodules/TelegramUI/Components/Wallet/WalletAuthorizationUI",
         "//submodules/TelegramUI/Components/Wallet/WalletStakingScreen",
         "//submodules/UndoUI",
-        "//submodules/SettingsUI",
+        "//submodules/VisualMode",
     ],
     visibility = [
         "//visibility:public",

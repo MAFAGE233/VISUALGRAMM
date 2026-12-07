@@ -29,7 +29,7 @@ import PasscodeCore
 import QrCodeUI
 import UndoUI
 import TelegramUIPreferences
-import SettingsUI
+import VisualMode
 
 private enum WalletSendAmountSource: Equatable {
     case manual

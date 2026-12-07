@@ -69,12 +69,13 @@ jobs:
           PY
       - name: Copy Visual Mode files
         run: |
-          mkdir -p telegram/submodules/SettingsUI/Sources
+          mkdir -p telegram/submodules/VisualMode/Sources
           mkdir -p telegram/submodules/TelegramUI/Components/Stars/StarsTransactionsScreen/Sources
           mkdir -p telegram/submodules/TelegramUI/Components/Wallet/WalletCardComponent/Sources
           mkdir -p telegram/submodules/TelegramUI/Components/Wallet/WalletSendScreen/Sources
           mkdir -p telegram/submodules/TelegramUI/Components/Gifts/GiftViewScreen/Sources
-          cp overlay/submodules/SettingsUI/Sources/VisualManager.swift telegram/submodules/SettingsUI/Sources/
+          cp overlay/submodules/VisualMode/Sources/VisualManager.swift telegram/submodules/VisualMode/Sources/
+          cp overlay/submodules/VisualMode/BUILD telegram/submodules/VisualMode/
           cp overlay/submodules/TelegramUI/Components/Stars/StarsTransactionsScreen/Sources/StarsBalanceComponent.swift telegram/submodules/TelegramUI/Components/Stars/StarsTransactionsScreen/Sources/
           cp overlay/submodules/TelegramUI/Components/Stars/StarsTransactionsScreen/BUILD telegram/submodules/TelegramUI/Components/Stars/StarsTransactionsScreen/
           cp overlay/submodules/TelegramUI/Components/Wallet/WalletCardComponent/Sources/WalletCardComponent.swift telegram/submodules/TelegramUI/Components/Wallet/WalletCardComponent/Sources/

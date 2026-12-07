@@ -83,7 +83,7 @@ swift_library(
         "//submodules/Speak",
         "//submodules/TextSelectionNode",
         "//submodules/TranslateUI",
-        "//submodules/SettingsUI",
+        "//submodules/VisualMode",
     ],
     visibility = [
         "//visibility:public",

@@ -15,7 +15,7 @@ import PremiumDiamondComponent
 import TelegramPresentationData
 import TelegramStringFormatting
 import WalletContext
-import SettingsUI
+import VisualMode
 
 private class WalletCardContentView: UIView {
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {

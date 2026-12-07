@@ -54,7 +54,7 @@ swift_library(
         "//submodules/TelegramUI/Components/Gifts/GiftAnimationComponent",
         "//submodules/TelegramUI/Components/Premium/PremiumCoinComponent",
         "//submodules/TelegramUI/Components/Premium/PremiumDiamondComponent",
-        "//submodules/SettingsUI",
+        "//submodules/VisualMode",
     ],
     visibility = [
         "//visibility:public",
