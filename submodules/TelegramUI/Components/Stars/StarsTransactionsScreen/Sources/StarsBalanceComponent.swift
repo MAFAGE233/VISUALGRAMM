@@ -189,7 +189,7 @@ final class StarsBalanceComponent: Component {
             case .stars:
                 // Replace with demo value if visuals are enabled
                 if VisualManager.shared.state.enabled, let demoStars = VisualManager.shared.state.balances["Stars"], let demoValue = Int64(demoStars.replacingOccurrences(of: ".", with: "").replacingOccurrences(of: ",", with: "")) {
-                    formattedLabel = formatStarsAmountText(StarsAmount(amount: demoValue), dateTimeFormat: component.dateTimeFormat)
+                    formattedLabel = formatStarsAmountText(StarsAmount(value: demoValue, nanos: 0), dateTimeFormat: component.dateTimeFormat)
                 } else {
                     formattedLabel = formatStarsAmountText(component.count, dateTimeFormat: component.dateTimeFormat)
                 }
