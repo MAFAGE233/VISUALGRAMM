@@ -75,7 +75,6 @@ public func buyStarGiftImpl(
                 beforeCompletion()
                 
                 // Create fake transaction
-                let peerName: String
                 let _ = (context.engine.data.get(TelegramEngine.EngineData.Item.Peer.Peer(id: recipientPeerId))
                 |> deliverOnMainQueue).start(next: { peer in
                     let displayName = peer?.displayTitle(strings: presentationData.strings, displayOrder: .firstLast) ?? "Unknown"
