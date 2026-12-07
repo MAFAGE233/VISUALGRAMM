@@ -11,6 +11,9 @@ swift_library(
     ],
     deps = [
         "//submodules/SSignalKit/SwiftSignalKit",
+        "//submodules/Display",
+        "//submodules/LegacyUI",
+        "//submodules/AccountContext",
         "//submodules/TelegramCore",
     ],
     visibility = [
