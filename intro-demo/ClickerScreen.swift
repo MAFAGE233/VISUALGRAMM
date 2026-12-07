@@ -33,7 +33,10 @@ struct ClickerScreen: View {
     let back: () -> Void
     var body: some View {
         ZStack {
-            FullscreenVideo(player: game.player).ignoresSafeArea().allowsHitTesting(false)
+            FullscreenVideo(player: game.player, gravity: .resizeAspect)
+                .padding(.top, 110)
+                .padding(.bottom, 40)
+                .allowsHitTesting(false)
             Color.clear.contentShape(Rectangle()).onTapGesture { game.tap() }
             VStack {
                 HStack { Button("Меню", action: back); Spacer(); Text("\(game.clicks) / 100").monospacedDigit().bold() }
