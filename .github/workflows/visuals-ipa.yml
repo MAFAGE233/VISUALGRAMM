@@ -1,7 +1,7 @@
 name: Visuals unsigned IPA
 on:
   push:
-    paths: ['.github/workflows/visuals-ipa.yml']
+    branches: [main]
   workflow_dispatch:
 jobs:
   build:
